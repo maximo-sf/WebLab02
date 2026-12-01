@@ -1,29 +1,29 @@
-# Weblab 2: Seguridad en Apache y DNS
+# Weblab 2: Security in Apache and DNS
 
-Continuación del laboratorio 1 sobre la red `192.168.57.0/24` (host `192.168.57.1`):
+Continuation of lab 1 on the `192.168.57.0/24` network (host `192.168.57.1`):
 
 - **DNS (`dns`)**: `ns1.olimpo.test` (`192.168.57.10`)
-- **Web (`web`)**: `mercurio.olimpo.test` (`192.168.57.11`), sirviendo `apolo.olimpo.test` y `atenea.olimpo.test`
+- **Web (`web`)**: `mercurio.olimpo.test` (`192.168.57.11`), serving `apolo.olimpo.test` and `atenea.olimpo.test`
 
-## Ejecución rápida
+## Quick Start
 
 ```bash
 vagrant up
 hurl --test tests/test-weblab2.hurl
 ```
 
-## Estructura del proyecto
+## Project Structure
 
-- `Vagrantfile`: definición de las máquinas `dns` y `web`.
-- `dns-provision.sh`: aprovisionamiento DNS e instalación de `curl`.
-- `apache2-provision.sh`: configuración de Apache, usuario `alumno` y permisos.
-- `files/`: configuraciones de sitios/zonas y páginas de prueba.
-- `tests/test-weblab2.hurl`: pruebas automatizadas con Hurl.
-- `img/`: capturas de pantalla.
+- `Vagrantfile`: definition of the `dns` and `web` virtual machines.
+- `dns-provision.sh`: DNS provisioning and `curl` installation.
+- `apache2-provision.sh`: Apache configuration, `alumno` user creation, and permissions.
+- `files/`: site/zone configurations and test pages.
+- `tests/test-weblab2.hurl`: automated tests with Hurl.
+- `img/`: screenshots.
 
-## 1. Autenticación básica en `/privado`
+## 1. Basic Authentication in `/privado`
 
-Bloque en la configuración del sitio para habilitar `.htaccess` con `AllowOverride AuthConfig`:
+Block in the site configuration to enable `.htaccess` with `AllowOverride AuthConfig`:
 
 ```apache
 <Directory /var/www/apolo.olimpo.test/privado>
@@ -32,98 +32,98 @@ Bloque en la configuración del sitio para habilitar `.htaccess` con `AllowOverr
 </Directory>
 ```
 
-Validación y recarga del servicio:
+Syntax check and service reload:
 
-![Comprobación y recarga de Apache](img/privado-configtest.png)
+![Apache configtest and reload](img/privado-configtest.png)
 
-Creación del fichero de credenciales fuera del `DocumentRoot` para `alumno` (`root:www-data`, modo `640`):
+Creation of the credentials file outside `DocumentRoot` for `alumno` (`root:www-data`, mode `640`):
 
-![Creación del usuario alumno](img/privado-htpasswd.png)
+![Creating the user alumno](img/privado-htpasswd.png)
 
-Contenido de `/var/www/apolo.olimpo.test/privado/.htaccess`:
+Contents of `/var/www/apolo.olimpo.test/privado/.htaccess`:
 
-![Archivo .htaccess](img/privado-htaccess.png)
+![The .htaccess file](img/privado-htaccess.png)
 
-Pruebas de acceso:
-- Sin credenciales (`401`):
+Access checks:
+- Without credentials (`401`):
 
-![Sin credenciales](img/privado-401.png)
+![Without credentials](img/privado-401.png)
 
-- Credenciales correctas (`200`):
+- Valid credentials (`200`):
 
-![Credenciales correctas](img/privado-200.png)
+![Valid credentials](img/privado-200.png)
 
-- Contraseña incorrecta (`401`):
+- Wrong password (`401`):
 
-![Contraseña incorrecta](img/privado-mala-contrasena.png)
+![Wrong password](img/privado-mala-contrasena.png)
 
-## 2. Restricción por IP en `/solo-ip`
+## 2. IP Restriction in `/solo-ip`
 
-Bloqueo solo para el host (`192.168.57.1`), manteniendo acceso al resto de IPs (incluida `192.168.57.10`).
+Blocked only for the host (`192.168.57.1`), keeping access for all other IPs (including `192.168.57.10`).
 
-Página de prueba:
+Test page:
 
-![Página solo-ip](img/solo-ip-pagina.png)
+![solo-ip page](img/solo-ip-pagina.png)
 
-Regla con `<RequireAll>` y `Require not ip`:
+Rule using `<RequireAll>` and `Require not ip`:
 
-![Configuración solo-ip y solo-dominio](img/solo-config.png)
+![solo-ip and solo-dominio configuration](img/solo-config.png)
 
-Validación y recarga:
+Syntax check and reload:
 
-![Configtest solo-ip](img/solo-ip-configtest.png)
+![solo-ip configtest](img/solo-ip-configtest.png)
 
-Comprobaciones:
-- Desde el host (`403` con cabecera `Host: apolo.olimpo.test`):
+Checks:
+- From the host (`403` with `Host: apolo.olimpo.test` header):
 
-![Petición desde el host](img/solo-ip-403.png)
+![Request from the host](img/solo-ip-403.png)
 
-- Desde `ns1.olimpo.test` (`200`):
+- From `ns1.olimpo.test` (`200`):
 
-![Petición desde el servidor DNS](img/solo-ip-200.png)
+![Request from the DNS server](img/solo-ip-200.png)
 
-## 3. Restricción por dominio en `/solo-dominio`
+## 3. Domain Restriction in `/solo-dominio`
 
-Bloqueo para clientes del dominio `olimpo.test` mediante resolución inversa (`PTR`) y directa (`A`).
+Blocked for clients in the `olimpo.test` domain using reverse (`PTR`) and forward (`A`) DNS resolution.
 
-Resolución inversa (`192.168.57.10` -> `ns1.olimpo.test`):
+Reverse resolution (`192.168.57.10` -> `ns1.olimpo.test`):
 
-![Resolución inversa](img/solo-dominio-reverse.png)
+![Reverse resolution](img/solo-dominio-reverse.png)
 
-Resolución directa (`ns1.olimpo.test` -> `192.168.57.10`):
+Forward resolution (`ns1.olimpo.test` -> `192.168.57.10`):
 
-![Resolución directa](img/solo-dominio-directa.png)
+![Forward resolution](img/solo-dominio-directa.png)
 
-Validación y recarga tras aplicar `Require not host olimpo.test`:
+Syntax check and reload after applying `Require not host olimpo.test`:
 
-![Configtest solo-dominio](img/solo-dominio-configtest.png)
+![solo-dominio configtest](img/solo-dominio-configtest.png)
 
-Comprobaciones:
-- Desde `ns1.olimpo.test` (`403`):
+Checks:
+- From `ns1.olimpo.test` (`403`):
 
-![Bloqueado desde el DNS](img/solo-dominio-403.png)
+![Blocked from DNS](img/solo-dominio-403.png)
 
-- Desde el host (`200`):
+- From the host (`200`):
 
-![Permitido desde el host](img/solo-dominio-200.png)
+![Allowed from host](img/solo-dominio-200.png)
 
-## 4. Automatización con scripts
+## 4. Automation with Scripts
 
-Aprovisionamiento gestionado en `Vagrantfile` mediante `dns-provision.sh` (instala `curl`) y `apache2-provision.sh` (copia configuraciones, crea `alumno` con `htpasswd -cbB` y ajusta permisos).
+Provisioning managed in `Vagrantfile` via `dns-provision.sh` (installs `curl`) and `apache2-provision.sh` (copies configurations, creates `alumno` with `htpasswd -cbB`, and sets permissions).
 
-Salida de `vagrant up`:
+Output of `vagrant up`:
 
-![Salida de vagrant up](img/script-provision.png)
+![vagrant up output](img/script-provision.png)
 
-## 5. Pruebas con Hurl
+## 5. Tests with Hurl
 
-Casos en `tests/test-weblab2.hurl` ejecutados desde el host:
-1. `/privado/` sin credenciales -> `401`
-2. `/privado/` con credenciales válidas -> `200`
-3. `/privado/` con contraseña errónea -> `401`
-4. `/solo-ip/` desde el host -> `403`
-5. `/solo-dominio/` desde el host -> `200`
+Test cases in `tests/test-weblab2.hurl` executed from the host:
+1. `/privado/` without credentials -> `401`
+2. `/privado/` with valid credentials -> `200`
+3. `/privado/` with wrong password -> `401`
+4. `/solo-ip/` from the host -> `403`
+5. `/solo-dominio/` from the host -> `200`
 
-Resultado de ejecución:
+Execution result:
 
-![Resultados Hurl](img/hurl-tests.png)
+![Hurl results](img/hurl-tests.png)
