@@ -34,28 +34,28 @@ Block in the site configuration to enable `.htaccess` with `AllowOverride AuthCo
 
 Syntax check and service reload:
 
-![Apache configtest and reload](img/privado-configtest.png)
+![Apache configtest and reload](img/1.png)
 
 Creation of the credentials file outside `DocumentRoot` for `alumno` (`root:www-data`, mode `640`):
 
-![Creating the user alumno](img/privado-htpasswd.png)
+![Creating the user alumno](img/2.png)
 
 Contents of `/var/www/apolo.olimpo.test/privado/.htaccess`:
 
-![The .htaccess file](img/privado-htaccess.png)
+![The .htaccess file](img/3.png)
 
 Access checks:
 - Without credentials (`401`):
 
-![Without credentials](img/privado-401.png)
+![Without credentials](img/4.png)
 
 - Valid credentials (`200`):
 
-![Valid credentials](img/privado-200.png)
+![Valid credentials](img/5.png)
 
 - Wrong password (`401`):
 
-![Wrong password](img/privado-mala-contrasena.png)
+![Wrong password](img/6.png)
 
 ## 2. IP Restriction in `/solo-ip`
 
@@ -63,24 +63,22 @@ Blocked only for the host (`192.168.57.1`), keeping access for all other IPs (in
 
 Test page:
 
-![solo-ip page](img/solo-ip-pagina.png)
+![solo-ip page](img/7.png)
 
 Rule using `<RequireAll>` and `Require not ip`:
 
-![solo-ip and solo-dominio configuration](img/solo-config.png)
-
 Syntax check and reload:
 
-![solo-ip configtest](img/solo-ip-configtest.png)
+![solo-ip configtest](img/8.png)
 
 Checks:
 - From the host (`403` with `Host: apolo.olimpo.test` header):
 
-![Request from the host](img/solo-ip-403.png)
+![Request from the host](img/9.png)
 
 - From `ns1.olimpo.test` (`200`):
 
-![Request from the DNS server](img/solo-ip-200.png)
+![Request from the DNS server](img/10.png)
 
 ## 3. Domain Restriction in `/solo-dominio`
 
@@ -88,32 +86,28 @@ Blocked for clients in the `olimpo.test` domain using reverse (`PTR`) and forwar
 
 Reverse resolution (`192.168.57.10` -> `ns1.olimpo.test`):
 
-![Reverse resolution](img/solo-dominio-reverse.png)
+![Reverse resolution](img/11.png)
 
 Forward resolution (`ns1.olimpo.test` -> `192.168.57.10`):
 
-![Forward resolution](img/solo-dominio-directa.png)
+![Forward resolution](img/12.png)
 
 Syntax check and reload after applying `Require not host olimpo.test`:
 
-![solo-dominio configtest](img/solo-dominio-configtest.png)
+![solo-dominio configtest](img/13.png)
 
 Checks:
 - From `ns1.olimpo.test` (`403`):
 
-![Blocked from DNS](img/solo-dominio-403.png)
+![Blocked from DNS](img/14.png)
 
 - From the host (`200`):
 
-![Allowed from host](img/solo-dominio-200.png)
+![Allowed from host](img/15.png)
 
 ## 4. Automation with Scripts
 
 Provisioning managed in `Vagrantfile` via `dns-provision.sh` (installs `curl`) and `apache2-provision.sh` (copies configurations, creates `alumno` with `htpasswd -cbB`, and sets permissions).
-
-Output of `vagrant up`:
-
-![vagrant up output](img/script-provision.png)
 
 ## 5. Tests with Hurl
 
@@ -126,4 +120,4 @@ Test cases in `tests/test-weblab2.hurl` executed from the host:
 
 Execution result:
 
-![Hurl results](img/hurl-tests.png)
+![Hurl results](img/16.png)
